@@ -13,29 +13,15 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: checkout
         uses: actions/checkout@v4
 
-      - name: Set up Go 1.x
+      - name: go
         uses: actions/setup-go@v5
         with:
           go-version: ^1.15
 
-      - name: Test
+      - name: test
         run: |
           go generate ./...
-          go get -v -t -d ./...
-          go install github.com/jstemmer/go-junit-report/v2@latest
-          go test -coverprofile=coverage.out -covermode=atomic -cover -json -v ./... 2>&1 | go-junit-report -set-exit-code > tests.xml
-
-      - name: Upload test results to Codecov
-        uses: codecov/test-results-action@v1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: tests.xml
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.out
+          go test -cover ./...
